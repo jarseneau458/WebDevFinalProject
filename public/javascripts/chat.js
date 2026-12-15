@@ -1,13 +1,33 @@
 // randomly select background color (try to avoid darker color because font color is black)
 // smaller number means darker color
 const pick = function() { return Math.random()*128+128; }
+
 var color = "rgb(" + pick() + "," + pick() + ","+ pick() + ")";
+
+const topic = document.getElementById("current-topic");
+function displayTopic (topicName) {
+  topic.innerText = topicName;
+}
+
+
+
+
 
 function log (event) {
   console.log('Message from server ', event.data);
     // stuff is each message typed by each user
     var stuff = JSON.parse(event);
     // used bullet <li> for each message
+
+    if (stuff.type === 'topic') {
+    if (stuff.topic) {
+      displayTopic(stuff.topic);
+    }
+    return;
+  }
+
+  
+
     var i = document.createElement('li');
     // concatenate user name with each message
     i.innerText = stuff.user+': '+stuff.message;
@@ -46,6 +66,13 @@ var sock = new WebSocket(HOST);
 sock.addEventListener('open', function () { });
 // Fired when data is received through a WebSocket.
 sock.addEventListener('message', function receiveMsg(event) { log(event.data); });
+
+sock.addEventListener('topic', function receiveTopic(event) {
+  let data = JSON.parse(event.data);
+  console.log('received topic: %s', data.topic);
+  currentTopic = data.topic;
+  displayTopic(currentTopic);
+});
 
 // Fired when user hit enter key (sending messge)
 theForm.addEventListener("submit", function sendMsg(event) {

@@ -36,20 +36,45 @@ const WebSocket = require('ws');    // Import (server-side) WebSocket package fo
 // Doing this becuase Heroku provides only one (random) port number for free users
 const wss = new WebSocket.Server({ 'server': server });
 
+let currentTopic =  'Sports';  // default topic
+
+
 // When a web socket opens with front-end, call function connection(ws)
 wss.on('connection', function connection(ws) {
   console.log('connected');
+
+  ws.send(JSON.stringify({ type: 'topic', topic: currentTopic }));
+
+
   // When a message is received, call function incoming(message)
   ws.on('message', function incoming(data, isBinary) {
     const message = isBinary ? data : data.toString();
     console.log('received: %s', message);
-    // Broadcast message to all clients
+
+    try {
+      const parsed = JSON.parse(message);
+      if (parsed.type === 'topic' && parsed.topic) {
+        currentTopic = parsed.topic;
+        wss.clients.forEach(function each(client) {
+          if (client.readyState === WebSocket.OPEN) {
+            client.send(JSON.stringify({ type: 'topic', topic: currentTopic }));
+          }
+        });
+        return;
+      }
+    } catch (_) {
+      // Not a topic JSON payload
+    }
+
+    console.log('current topic: %s', currentTopic);
+  //Broadcast message to all clients
     wss.clients.forEach(function each(client) {
       if (client.readyState === WebSocket.OPEN) {
         client.send(message);
       }
     });
   });
+
 });
 // end of new stuff
 
