@@ -1,3 +1,6 @@
+// routes/index.js
+// Routes at the top level of the site (localhost:3000/...): the start page and /port.
+
 var express = require('express');
 var router = express.Router();
 var path = require('path');
