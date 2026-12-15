@@ -1,3 +1,4 @@
+// This shows the topic in the "Current Topic" box on the home page
 function updateTopicDisplay(topicName) {
   const currentTopicEl = document.getElementById('currentTopicDisplay');
   if (currentTopicEl && topicName) {

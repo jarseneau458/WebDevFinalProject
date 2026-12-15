@@ -30,6 +30,7 @@ var passport = require('passport');
 // authentication locally (not using passport-google, passport-twitter, passport-github...)
 var LocalStrategy = require('passport-local').Strategy;
 
+// This is the login check. It finds the user in the database and checks the password with bcrypt.
 passport.use(new LocalStrategy({
   usernameField: 'username', // form field name
   passwordField: 'password'

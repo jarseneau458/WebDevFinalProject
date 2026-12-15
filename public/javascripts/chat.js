@@ -4,6 +4,7 @@ const pick = function() { return Math.random()*128+128; }
 
 var color = "rgb(" + pick() + "," + pick() + ","+ pick() + ")";
 
+// This shows the topic at the top of the chatroom
 const topic = document.getElementById("current-topic");
 function displayTopic (topicName) {
   topic.innerText = topicName;
@@ -13,12 +14,15 @@ function displayTopic (topicName) {
 
 
 
+// This handles every message from the server. A topic update changes the topic,
+// anything else is a chat message that gets added to the list.
 function log (event) {
   console.log('Message from server ', event.data);
     // stuff is each message typed by each user
     var stuff = JSON.parse(event);
     // used bullet <li> for each message
 
+   // if it's a topic update, show the new topic and stop here
    if (stuff.type === 'topic') {
     displayTopic(stuff.topic);
     return;
@@ -38,12 +42,14 @@ function log (event) {
 // we will need to use same Server-side and Client-side port number
 // Note that I am using backticks (`), not single quote(')
 // https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Template_literals
+// This asks the server for the port number, then runs success()
 let xhttp = new XMLHttpRequest();
 xhttp.addEventListener("load",success);
 xhttp.open("GET", "/port", true);
 xhttp.setRequestHeader("Content-Type", "application/json;charset=UTF-8");
 xhttp.send();
 
+// This connects to the chat (WebSocket) and sets up sending and receiving messages
 function success(){
   let data = JSON.parse(xhttp.response);
 // This will look like ws://localhost:3001/chat OR
@@ -63,6 +69,7 @@ sock.addEventListener('open', function () { });
 // Fired when data is received through a WebSocket.
 sock.addEventListener('message', function receiveMsg(event) { log(event.data); });
 
+// This never actually runs; topic updates come in as normal messages and log() handles them
 sock.addEventListener('topic', function receiveTopic(event) {
   let data = JSON.parse(event.data);
   console.log('received topic: %s', data.topic);
