@@ -140,6 +140,28 @@ router.get('/profile', function(req, res, next) {
   res.redirect('/users/login?message=Please+login+first');
 });
 
+// Get the current active topic
+router.get('/topic', function (req, res) {
+  const getCurrentTopic = req.app.get('getCurrentTopic');
+  const topic = getCurrentTopic ? getCurrentTopic() : 'Sports';
+  res.json({ topic });
+});
+
+//change the current topic 
+router.post('/topic', function (req, res) {
+  const { topic } = req.body;
+  if (!topic) {
+    return res.status(400).json({ error: 'Topic is required' });
+  }
+
+  const show = req.app.get('showTopic');
+  if (show) {
+    show(topic);
+  }
+
+  res.json({ topic });
+});
+
 
 router.get('/port', function(req, res, next) {
   console.log(process.env.PORT || 3000);
