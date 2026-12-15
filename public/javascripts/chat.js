@@ -19,15 +19,11 @@ function log (event) {
     var stuff = JSON.parse(event);
     // used bullet <li> for each message
 
-    if (stuff.type === 'topic') {
-    if (stuff.topic) {
-      displayTopic(stuff.topic);
-    }
+   if (stuff.type === 'topic') {
+    displayTopic(stuff.topic);
     return;
   }
-
   
-
     var i = document.createElement('li');
     // concatenate user name with each message
     i.innerText = stuff.user+': '+stuff.message;

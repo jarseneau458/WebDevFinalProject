@@ -9,7 +9,7 @@
 <body>
   <nav class="navbar">
     <div class="navbar-inner">
-      <a href="/" class="brand"><span class="brand-dot"></span> Name Placeholder</a>
+      <a href="/" class="brand"><span class="brand-dot"></span> TopicChat</a>
       <ul class="nav-links">
         <li><a href="/">Home</a></li>
         <li><a href="profile">Profile</a></li>
@@ -40,12 +40,11 @@
     <section class="poll-section">
       <div class="poll-header">
         <div>
-          <h3>Categories &amp; Live Vote Standings</h3>
+          <h3>Categories</h3>
           <p style="color: var(--text-secondary); font-size: 0.925rem;">
             Choose a category and click "Change Category" to make it the active topic.
           </p>
         </div>
-        <span class="poll-total" id="totalVotesLabel">0 total votes</span>
       </div>
 
       <ul class="category-grid">
@@ -103,7 +102,7 @@
     </section>
   </main>
 
-  <script src="/javascripts/votes.js"></script>
   <script src="/javascripts/homeAdmin.js"></script>
+  <script src="/javascripts/displayUpdatedCategory.js"></script>
 </body>
 </html>
