@@ -43,12 +43,30 @@ const wss = new WebSocket.Server({ 'server': server });
 
 let currentTopic =  'Sports';  // default topic
 
+function showTopic(topic) {
+  console.log('Current topic: %s', currentTopic);
+  currentTopic = topic;
+  const topicName = JSON.stringify({ type: 'topic', topic: currentTopic });
+  wss.clients.forEach(function each(client) {
+    if (client.readyState === WebSocket.OPEN) {
+      client.send(topicName);
+    }
+  });
+}
+
+// Stores functions so they can be accessed by routes/users.js
+app.set('getCurrentTopic', () => currentTopic);
+app.set('showTopic', showTopic);
+
 
 // When a web socket opens with front-end, call function connection(ws)
 wss.on('connection', function connection(ws) {
   console.log('connected');
 
-  ws.send(JSON.stringify({ type: 'topic', topic: currentTopic }));
+  ws.send(JSON.stringify({ 
+    type: 'topic', 
+    topic: currentTopic 
+  }));
 
 
   // When a message is received, call function incoming(message)
@@ -57,21 +75,17 @@ wss.on('connection', function connection(ws) {
     console.log('received: %s', message);
 
     try {
-      const parsed = JSON.parse(message);
-      if (parsed.type === 'topic' && parsed.topic) {
-        currentTopic = parsed.topic;
-        wss.clients.forEach(function each(client) {
-          if (client.readyState === WebSocket.OPEN) {
-            client.send(JSON.stringify({ type: 'topic', topic: currentTopic }));
-          }
-        });
-        return;
+      const parsedMessage = JSON.parse(message);
+      if (parsedMessage.type === 'topic' && parsedMessage.topic) {
+       showTopic(parsedMessage.topic);
+       return;
       }
-    } catch (_) {
-      // Not a topic JSON payload
+    } catch (error) {
+      console.error('Error getting topic:', error);
     }
+    console.log('Current topic: %s', currentTopic);
+    
 
-    console.log('current topic: %s', currentTopic);
   //Broadcast message to all clients
     wss.clients.forEach(function each(client) {
       if (client.readyState === WebSocket.OPEN) {
